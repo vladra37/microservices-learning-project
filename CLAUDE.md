@@ -19,6 +19,7 @@
 - Spring Boot 4 differs from Boot 3: the web starter is `spring-boot-starter-webmvc`, not `spring-boot-starter-web`.
 - There is no `io.spring.dependency-management` plugin. Each module declares `implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.10')` itself, so new dependencies stay version-less only if the BOM covers them.
 - Slice-test annotations moved packages, for example `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest` and `org.springframework.boot.jpa.test.autoconfigure.TestEntityManager`. `@DataJpaTest` also requires the `spring-boot-starter-data-jpa-test` dependency.
+- Do not 
 
 ## Architecture and API
 - Keep services independent; do not introduce a shared database or direct cross-service repository access.
@@ -28,6 +29,17 @@
 - Keep controllers thin, use request/response DTOs and typed ResponseEntity, keep business logic and parsing outside controllers, and handle errors with @RestControllerAdvice. Never expose raw entities or internal exception details. No extra API prefixes.
 - Review failure handling between resource persistence and song creation/deletion against the API contract before deciding on transaction or compensation behavior. Do not introduce messaging, discovery, gateways, or other unrequested infrastructure.
 
+## Git Workflow
+
+- Never create Git commits unless explicitly requested by the user.
+- Never stage changes (`git add`) unless explicitly requested.
+- Never push changes to a remote repository without explicit permission.
+- Never amend commits, rewrite history, or perform destructive Git operations without explicit permission.
+- Completing a task, fixing bugs, or passing all tests does not constitute permission to commit.
+- Leave all changes uncommitted for the user to review.
+- Read-only Git commands (e.g., `git status`, `git diff`, `git log`) are allowed without permission.
+- Permission granted for one Git operation does not imply permission for subsequent operations.
+ 
 ## Testing
 - Automated tests are mandatory. Every implemented step must be covered by tests created as part of that step.
 - Start the databases before `gradlew test`. Context tests and the JPA slice test run against the real PostgreSQL instances (`@AutoConfigureTestDatabase(replace = Replace.NONE)`); do not substitute H2 or Testcontainers to make tests pass without them.
