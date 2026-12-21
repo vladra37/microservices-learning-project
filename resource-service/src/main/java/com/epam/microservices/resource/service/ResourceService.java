@@ -2,6 +2,7 @@ package com.epam.microservices.resource.service;
 
 import com.epam.microservices.resource.client.SongClient;
 import com.epam.microservices.resource.entity.Resource;
+import com.epam.microservices.resource.exception.InvalidResourceFormatException;
 import com.epam.microservices.resource.exception.ResourceNotFoundException;
 import com.epam.microservices.resource.repository.ResourceRepository;
 import java.util.List;
@@ -30,9 +31,13 @@ public class ResourceService {
      * only leaves a gap in the generated sequence.
      *
      * @return the generated resource ID
+     * @throws InvalidResourceFormatException if the upload carries no data
      */
     @Transactional
     public Long create(byte[] data) {
+        if (data == null || data.length == 0) {
+            throw InvalidResourceFormatException.emptyBody();
+        }
         // Flushed so that the generated ID is available for the Song Service call.
         Long id = resourceRepository.saveAndFlush(new Resource(data)).getId();
         songClient.createMetadata(id);

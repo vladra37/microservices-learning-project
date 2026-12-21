@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import com.epam.microservices.resource.client.SongClient;
 import com.epam.microservices.resource.entity.Resource;
 import com.epam.microservices.resource.exception.InvalidIdCsvException;
+import com.epam.microservices.resource.exception.InvalidResourceFormatException;
 import com.epam.microservices.resource.exception.ResourceNotFoundException;
 import com.epam.microservices.resource.repository.ResourceRepository;
 import java.util.List;
@@ -72,6 +73,23 @@ class ResourceServiceTest {
 
         assertThatThrownBy(() -> resourceService.create(MP3_BYTES))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void rejectsUploadWithoutData() {
+        assertThatThrownBy(() -> resourceService.create(new byte[0]))
+                .isInstanceOf(InvalidResourceFormatException.class)
+                .hasMessage("Uploaded file is empty. Only MP3 files are allowed");
+
+        verifyNoInteractions(resourceRepository, songClient);
+    }
+
+    @Test
+    void rejectsUploadWithoutBody() {
+        assertThatThrownBy(() -> resourceService.create(null))
+                .isInstanceOf(InvalidResourceFormatException.class);
+
+        verifyNoInteractions(resourceRepository, songClient);
     }
 
     @Test
