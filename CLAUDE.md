@@ -15,7 +15,10 @@
 - Install the official root wrapper using `install-wrapper.ps1` if missing. Commit the wrapper JAR, properties and both scripts. Never create per-service wrappers.
 - Each service owns its PostgreSQL database. Preserve the supplied root `compose.yaml` (PostgreSQL 17 Alpine). Resource DB: localhost:5432/resource-db; song DB: localhost:5433/song-db. Local application ports: 8081 and 8082 respectively.
 - Use Hibernate `ddl-auto=update`; no Flyway, Liquibase, SQL initialization scripts, or service Dockerfiles.
-- The initial skeleton has no Java entry points. Remove the temporary bootJar/jar overrides in each module when its Spring Boot application class is added.
+- Both modules have a Spring Boot application class in `com.epam.microservices.<service>`; keep new code under that base package. The temporary bootJar/jar overrides have been removed and must not be reintroduced.
+- Spring Boot 4 differs from Boot 3: the web starter is `spring-boot-starter-webmvc`, not `spring-boot-starter-web`.
+- There is no `io.spring.dependency-management` plugin. Each module declares `implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.10')` itself, so new dependencies stay version-less only if the BOM covers them.
+- Slice-test annotations moved packages, for example `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest` and `org.springframework.boot.jpa.test.autoconfigure.TestEntityManager`. `@DataJpaTest` also requires the `spring-boot-starter-data-jpa-test` dependency.
 
 ## Architecture and API
 - Keep services independent; do not introduce a shared database or direct cross-service repository access.
@@ -27,4 +30,5 @@
 
 ## Testing
 - Automated tests are mandatory. Every implemented step must be covered by tests created as part of that step.
+- Start the databases before `gradlew test`. Context tests and the JPA slice test run against the real PostgreSQL instances (`@AutoConfigureTestDatabase(replace = Replace.NONE)`); do not substitute H2 or Testcontainers to make tests pass without them.
 - Run the tests and report the actual results; never claim tests passed without running them.
