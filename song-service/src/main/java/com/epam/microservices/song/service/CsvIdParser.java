@@ -3,14 +3,11 @@ package com.epam.microservices.song.service;
 import com.epam.microservices.song.exception.InvalidIdCsvException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /** Parses the comma-separated ID list accepted by {@code DELETE /songs}. */
 final class CsvIdParser {
 
     static final int MAX_LENGTH = 200;
-
-    private static final Pattern DIGITS = Pattern.compile("[0-9]+");
 
     private CsvIdParser() {
     }
@@ -35,19 +32,7 @@ final class CsvIdParser {
 
     private static Long toId(String rawToken) {
         String token = rawToken.trim();
-        if (!DIGITS.matcher(token).matches()) {
-            throw InvalidIdCsvException.invalidValue(token);
-        }
-        long id;
-        try {
-            id = Long.parseLong(token);
-        } catch (NumberFormatException e) {
-            // More digits than a long can hold; still an unusable ID.
-            throw InvalidIdCsvException.invalidValue(token);
-        }
-        if (id <= 0) {
-            throw InvalidIdCsvException.invalidValue(token);
-        }
-        return id;
+        return IdParser.toPositiveId(token)
+                .orElseThrow(() -> InvalidIdCsvException.invalidValue(token));
     }
 }
