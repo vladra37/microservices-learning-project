@@ -1,6 +1,6 @@
 # Introduction to Microservices
 
-Resource Service and Song Service are bootstrapped as minimal Spring Boot applications. No endpoints are implemented yet.
+Resource Service and Song Service implement the Introduction to Microservices assignment. Resource Service accepts MP3 uploads, extracts ID3 metadata via Apache Tika, and stores both binary data and metadata (delegated to Song Service). Song Service manages song metadata with full CRUD support.
 
 ## First setup (Windows PowerShell)
 
@@ -45,4 +45,4 @@ Start the databases first, then run a service locally:
 
 The context tests use the real databases, so start them first.
 
-The original assignment and API materials are in `assignment/`. The supplied archive does not contain sample MP3 files.
+The original assignment and API materials are in `assignment/`. Test MP3 fixtures used by automated tests are in `resource-service/src/test/resources/`.

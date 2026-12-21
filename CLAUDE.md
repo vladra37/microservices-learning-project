@@ -19,7 +19,6 @@
 - Spring Boot 4 differs from Boot 3: the web starter is `spring-boot-starter-webmvc`, not `spring-boot-starter-web`.
 - There is no `io.spring.dependency-management` plugin. Each module declares `implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.10')` itself, so new dependencies stay version-less only if the BOM covers them.
 - Slice-test annotations moved packages, for example `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest` and `org.springframework.boot.jpa.test.autoconfigure.TestEntityManager`. `@DataJpaTest` also requires the `spring-boot-starter-data-jpa-test` dependency.
-- Do not 
 
 ## Architecture and API
 - Keep services independent; do not introduce a shared database or direct cross-service repository access.
