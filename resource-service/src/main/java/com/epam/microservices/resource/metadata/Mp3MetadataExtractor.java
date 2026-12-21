@@ -80,8 +80,8 @@ public class Mp3MetadataExtractor {
         try {
             totalSeconds = Double.parseDouble(rawSeconds);
         } catch (NumberFormatException e) {
-            log.debug("Unexpected duration value '{}' from Tika; treating as zero", rawSeconds);
-            totalSeconds = 0;
+            log.debug("Unexpected duration value '{}' from Tika", rawSeconds);
+            throw InvalidResourceFormatException.unreadableMp3();
         }
         long secs = (long) totalSeconds;
         return String.format("%02d:%02d", secs / 60, secs % 60);
