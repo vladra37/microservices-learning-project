@@ -1,5 +1,6 @@
 package com.epam.microservices.resource.client;
 
+import com.epam.microservices.resource.metadata.SongMetadata;
 import java.util.List;
 
 /**
@@ -11,14 +12,18 @@ public interface SongClient {
     /**
      * Stores the metadata of the uploaded resource under the same ID.
      *
-     * @throws RuntimeException if the Song Service is unreachable or rejects the request
+     * @throws com.epam.microservices.resource.exception.SongServiceException if the Song Service is
+     *                                                                         unreachable or rejects
+     *                                                                         the request
      */
-    void createMetadata(Long resourceId);
+    void createMetadata(Long resourceId, SongMetadata metadata);
 
     /**
      * Deletes the metadata of the removed resources.
      *
-     * @throws RuntimeException if the Song Service is unreachable or rejects the request
+     * @throws com.epam.microservices.resource.exception.SongServiceException if the Song Service is
+     *                                                                         unreachable or rejects
+     *                                                                         the request
      */
     void deleteMetadata(List<Long> resourceIds);
 }

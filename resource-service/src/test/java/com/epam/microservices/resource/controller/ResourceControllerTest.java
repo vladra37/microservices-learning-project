@@ -195,6 +195,21 @@ class ResourceControllerTest {
     }
 
     @Test
+    void rejectsUploadThatIsNotParsableAsMp3() throws Exception {
+        when(resourceService.create(any())).thenThrow(InvalidResourceFormatException.unreadableMp3());
+
+        mockMvc.perform(post("/resources").contentType(AUDIO_MPEG).content(MP3_BYTES))
+                .andExpect(status().isBadRequest())
+                .andExpect(header().string("Content-Type", "application/json"))
+                .andExpect(content().json("""
+                        {
+                          "errorMessage": "Invalid file format: unreadable MP3 data. Only MP3 files are allowed",
+                          "errorCode": "400"
+                        }
+                        """, JsonCompareMode.STRICT));
+    }
+
+    @Test
     void hidesUnexpectedFailures() throws Exception {
         when(resourceService.findById(1L)).thenThrow(new IllegalStateException("connection pool exhausted"));
 

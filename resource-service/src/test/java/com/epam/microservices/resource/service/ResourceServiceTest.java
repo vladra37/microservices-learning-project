@@ -16,6 +16,8 @@ import com.epam.microservices.resource.entity.Resource;
 import com.epam.microservices.resource.exception.InvalidIdCsvException;
 import com.epam.microservices.resource.exception.InvalidResourceFormatException;
 import com.epam.microservices.resource.exception.ResourceNotFoundException;
+import com.epam.microservices.resource.metadata.Mp3MetadataExtractor;
+import com.epam.microservices.resource.metadata.SongMetadata;
 import com.epam.microservices.resource.repository.ResourceRepository;
 import java.util.List;
 import java.util.Optional;
@@ -32,9 +34,14 @@ class ResourceServiceTest {
 
     private static final byte[] MP3_BYTES = {'I', 'D', '3', 3, 0, 0, 0, 0, 0, 0};
     private static final Long GENERATED_ID = 42L;
+    private static final SongMetadata SONG_METADATA =
+            new SongMetadata("Test Title", "Test Artist", "Test Album", "00:07", "2025");
 
     @Mock
     private ResourceRepository resourceRepository;
+
+    @Mock
+    private Mp3MetadataExtractor mp3MetadataExtractor;
 
     @Mock
     private SongClient songClient;
@@ -44,6 +51,7 @@ class ResourceServiceTest {
 
     @Test
     void storesDataAndReturnsGeneratedId() {
+        givenExtractorReturnsMetadata();
         givenSaveAssignsId();
 
         Long id = resourceService.create(MP3_BYTES);
@@ -55,24 +63,51 @@ class ResourceServiceTest {
     }
 
     @Test
+    void extractsMetadataBeforeSaving() {
+        givenExtractorReturnsMetadata();
+        givenSaveAssignsId();
+
+        resourceService.create(MP3_BYTES);
+
+        InOrder order = inOrder(mp3MetadataExtractor, resourceRepository, songClient);
+        order.verify(mp3MetadataExtractor).extract(MP3_BYTES);
+        order.verify(resourceRepository).saveAndFlush(any(Resource.class));
+        order.verify(songClient).createMetadata(GENERATED_ID, SONG_METADATA);
+    }
+
+    @Test
     void registersMetadataUnderGeneratedIdAfterStoringData() {
+        givenExtractorReturnsMetadata();
         givenSaveAssignsId();
 
         resourceService.create(MP3_BYTES);
 
         InOrder order = inOrder(resourceRepository, songClient);
         order.verify(resourceRepository).saveAndFlush(any(Resource.class));
-        order.verify(songClient).createMetadata(GENERATED_ID);
+        order.verify(songClient).createMetadata(GENERATED_ID, SONG_METADATA);
     }
 
     @Test
     void propagatesSongServiceFailureOnUpload() {
+        givenExtractorReturnsMetadata();
         givenSaveAssignsId();
         doThrow(new IllegalStateException("song service is down"))
-                .when(songClient).createMetadata(GENERATED_ID);
+                .when(songClient).createMetadata(any(Long.class), any(SongMetadata.class));
 
         assertThatThrownBy(() -> resourceService.create(MP3_BYTES))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void doesNotSaveWhenExtractionFails() {
+        when(mp3MetadataExtractor.extract(MP3_BYTES))
+                .thenThrow(InvalidResourceFormatException.unreadableMp3());
+
+        assertThatThrownBy(() -> resourceService.create(MP3_BYTES))
+                .isInstanceOf(InvalidResourceFormatException.class);
+
+        verify(resourceRepository, never()).saveAndFlush(any());
+        verifyNoInteractions(songClient);
     }
 
     @Test
@@ -81,7 +116,7 @@ class ResourceServiceTest {
                 .isInstanceOf(InvalidResourceFormatException.class)
                 .hasMessage("Uploaded file is empty. Only MP3 files are allowed");
 
-        verifyNoInteractions(resourceRepository, songClient);
+        verifyNoInteractions(resourceRepository, songClient, mp3MetadataExtractor);
     }
 
     @Test
@@ -89,7 +124,7 @@ class ResourceServiceTest {
         assertThatThrownBy(() -> resourceService.create(null))
                 .isInstanceOf(InvalidResourceFormatException.class);
 
-        verifyNoInteractions(resourceRepository, songClient);
+        verifyNoInteractions(resourceRepository, songClient, mp3MetadataExtractor);
     }
 
     @Test
@@ -151,6 +186,10 @@ class ResourceServiceTest {
 
         verify(resourceRepository, never()).deleteAllById(any());
         verifyNoInteractions(songClient);
+    }
+
+    private void givenExtractorReturnsMetadata() {
+        when(mp3MetadataExtractor.extract(any(byte[].class))).thenReturn(SONG_METADATA);
     }
 
     private void givenSaveAssignsId() {
