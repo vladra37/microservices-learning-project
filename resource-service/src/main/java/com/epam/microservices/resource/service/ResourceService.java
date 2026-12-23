@@ -57,7 +57,8 @@ public class ResourceService {
      * @throws ResourceNotFoundException if no resource exists for the ID
      */
     @Transactional(readOnly = true)
-    public byte[] findById(Long id) {
+    public byte[] findById(String rawId) {
+        Long id = IdParser.parse(rawId);
         return resourceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(id))
                 .getData();

@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.epam.microservices.resource.exception.InvalidIdCsvException;
+import com.epam.microservices.resource.exception.InvalidIdException;
 import com.epam.microservices.resource.exception.InvalidResourceFormatException;
 import com.epam.microservices.resource.exception.ResourceNotFoundException;
 import com.epam.microservices.resource.service.ResourceService;
@@ -85,7 +86,7 @@ class ResourceControllerTest {
 
     @Test
     void returnsStoredAudioData() throws Exception {
-        when(resourceService.findById(1L)).thenReturn(MP3_BYTES);
+        when(resourceService.findById("1")).thenReturn(MP3_BYTES);
 
         MvcResult result = mockMvc.perform(get("/resources/1"))
                 .andExpect(status().isOk())
@@ -98,7 +99,7 @@ class ResourceControllerTest {
 
     @Test
     void reportsMissingResource() throws Exception {
-        when(resourceService.findById(99_999L)).thenThrow(new ResourceNotFoundException(99_999L));
+        when(resourceService.findById("99999")).thenThrow(new ResourceNotFoundException(99_999L));
 
         mockMvc.perform(get("/resources/99999"))
                 .andExpect(status().isNotFound())
@@ -115,6 +116,8 @@ class ResourceControllerTest {
     @ParameterizedTest
     @ValueSource(strings = {"ABC", "1.1", "-1", "0"})
     void rejectsIdThatIsNotAPositiveInteger(String rawId) throws Exception {
+        when(resourceService.findById(rawId)).thenThrow(new InvalidIdException(rawId));
+
         mockMvc.perform(get("/resources/" + rawId))
                 .andExpect(status().isBadRequest())
                 .andExpect(header().string("Content-Type", "application/json"))
@@ -125,7 +128,7 @@ class ResourceControllerTest {
                         }
                         """.formatted(rawId), JsonCompareMode.STRICT));
 
-        verify(resourceService, never()).findById(any());
+        verify(resourceService).findById(rawId);
     }
 
     @Test
@@ -211,7 +214,7 @@ class ResourceControllerTest {
 
     @Test
     void hidesUnexpectedFailures() throws Exception {
-        when(resourceService.findById(1L)).thenThrow(new IllegalStateException("connection pool exhausted"));
+        when(resourceService.findById("1")).thenThrow(new IllegalStateException("connection pool exhausted"));
 
         mockMvc.perform(get("/resources/1"))
                 .andExpect(status().isInternalServerError())

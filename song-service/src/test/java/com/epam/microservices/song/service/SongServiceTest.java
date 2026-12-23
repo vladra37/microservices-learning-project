@@ -6,12 +6,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.epam.microservices.song.dto.SongRequest;
 import com.epam.microservices.song.dto.SongResponse;
 import com.epam.microservices.song.entity.Song;
 import com.epam.microservices.song.exception.InvalidIdCsvException;
+import com.epam.microservices.song.exception.InvalidIdException;
 import com.epam.microservices.song.exception.SongAlreadyExistsException;
 import com.epam.microservices.song.exception.SongNotFoundException;
 import com.epam.microservices.song.repository.SongRepository;
@@ -80,7 +82,7 @@ class SongServiceTest {
         when(songRepository.findById(1L)).thenReturn(Optional.of(
                 new Song(1L, "Test Title", "Test Artist", "Test Album", "00:07", "2025")));
 
-        SongResponse response = songService.findById(1L);
+        SongResponse response = songService.findById("1");
 
         assertThat(response)
                 .isEqualTo(new SongResponse(1L, "Test Title", "Test Artist", "Test Album", "00:07", "2025"));
@@ -90,9 +92,17 @@ class SongServiceTest {
     void failsWhenMetadataIsMissing() {
         when(songRepository.findById(99_999L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> songService.findById(99_999L))
+        assertThatThrownBy(() -> songService.findById("99999"))
                 .isInstanceOf(SongNotFoundException.class)
                 .hasMessage("Song metadata for ID=99999 not found");
+    }
+
+    @Test
+    void rejectsInvalidId() {
+        assertThatThrownBy(() -> songService.findById("ABC"))
+                .isInstanceOf(InvalidIdException.class);
+
+        verifyNoInteractions(songRepository);
     }
 
     @Test

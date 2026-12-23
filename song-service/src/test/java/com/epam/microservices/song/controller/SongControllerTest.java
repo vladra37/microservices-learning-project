@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.epam.microservices.song.dto.SongRequest;
 import com.epam.microservices.song.dto.SongResponse;
 import com.epam.microservices.song.exception.InvalidIdCsvException;
+import com.epam.microservices.song.exception.InvalidIdException;
 import com.epam.microservices.song.exception.SongAlreadyExistsException;
 import com.epam.microservices.song.exception.SongNotFoundException;
 import com.epam.microservices.song.service.SongService;
@@ -258,7 +259,7 @@ class SongControllerTest {
 
     @Test
     void returnsStoredMetadata() throws Exception {
-        when(songService.findById(1L))
+        when(songService.findById("1"))
                 .thenReturn(new SongResponse(1L, "Test Title", "Test Artist", "Test Album", "00:07", "2025"));
 
         mockMvc.perform(get("/songs/1"))
@@ -278,7 +279,7 @@ class SongControllerTest {
 
     @Test
     void reportsMissingMetadata() throws Exception {
-        when(songService.findById(99_999L)).thenThrow(new SongNotFoundException(99_999L));
+        when(songService.findById("99999")).thenThrow(new SongNotFoundException(99_999L));
 
         mockMvc.perform(get("/songs/99999"))
                 .andExpect(status().isNotFound())
@@ -295,6 +296,8 @@ class SongControllerTest {
     @ParameterizedTest
     @ValueSource(strings = {"ABC", "1.1", "-1", "0"})
     void rejectsIdThatIsNotAPositiveInteger(String rawId) throws Exception {
+        when(songService.findById(rawId)).thenThrow(new InvalidIdException(rawId));
+
         mockMvc.perform(get("/songs/" + rawId))
                 .andExpect(status().isBadRequest())
                 .andExpect(header().string("Content-Type", "application/json"))
@@ -306,7 +309,7 @@ class SongControllerTest {
                         """.formatted(rawId), JsonCompareMode.STRICT))
                 .andExpect(jsonPath("$.details").doesNotExist());
 
-        verify(songService, never()).findById(any());
+        verify(songService).findById(rawId);
     }
 
     @Test
@@ -377,7 +380,7 @@ class SongControllerTest {
 
     @Test
     void hidesUnexpectedFailures() throws Exception {
-        when(songService.findById(1L)).thenThrow(new IllegalStateException("connection pool exhausted"));
+        when(songService.findById("1")).thenThrow(new IllegalStateException("connection pool exhausted"));
 
         mockMvc.perform(get("/songs/1"))
                 .andExpect(status().isInternalServerError())

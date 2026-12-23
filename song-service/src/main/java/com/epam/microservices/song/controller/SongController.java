@@ -4,7 +4,6 @@ import com.epam.microservices.song.dto.DeletedIdsResponse;
 import com.epam.microservices.song.dto.SongIdResponse;
 import com.epam.microservices.song.dto.SongRequest;
 import com.epam.microservices.song.dto.SongResponse;
-import com.epam.microservices.song.service.IdParser;
 import com.epam.microservices.song.service.SongService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
@@ -40,7 +39,7 @@ public class SongController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<SongResponse> get(@PathVariable String id) {
-        return ResponseEntity.ok(songService.findById(IdParser.parse(id)));
+        return ResponseEntity.ok(songService.findById(id));
     }
 
     /**

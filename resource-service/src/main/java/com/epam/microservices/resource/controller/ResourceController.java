@@ -2,7 +2,6 @@ package com.epam.microservices.resource.controller;
 
 import com.epam.microservices.resource.dto.DeletedIdsResponse;
 import com.epam.microservices.resource.dto.ResourceIdResponse;
-import com.epam.microservices.resource.service.IdParser;
 import com.epam.microservices.resource.service.ResourceService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -48,7 +47,7 @@ public class ResourceController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<byte[]> download(@PathVariable String id) {
-        byte[] data = resourceService.findById(IdParser.parse(id));
+        byte[] data = resourceService.findById(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(AUDIO_MPEG_VALUE))
                 .contentLength(data.length)

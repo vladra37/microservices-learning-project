@@ -44,7 +44,8 @@ public class SongService {
      * @throws SongNotFoundException if no metadata exists for the ID
      */
     @Transactional(readOnly = true)
-    public SongResponse findById(Long id) {
+    public SongResponse findById(String rawId) {
+        Long id = IdParser.parse(rawId);
         Song song = songRepository.findById(id).orElseThrow(() -> new SongNotFoundException(id));
         return SongMapper.toResponse(song);
     }

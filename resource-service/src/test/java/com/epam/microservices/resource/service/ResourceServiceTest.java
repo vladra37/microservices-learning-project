@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import com.epam.microservices.resource.client.SongClient;
 import com.epam.microservices.resource.entity.Resource;
 import com.epam.microservices.resource.exception.InvalidIdCsvException;
+import com.epam.microservices.resource.exception.InvalidIdException;
 import com.epam.microservices.resource.exception.InvalidResourceFormatException;
 import com.epam.microservices.resource.exception.ResourceNotFoundException;
 import com.epam.microservices.resource.metadata.Mp3MetadataExtractor;
@@ -133,16 +134,24 @@ class ResourceServiceTest {
         stored.setId(GENERATED_ID);
         when(resourceRepository.findById(GENERATED_ID)).thenReturn(Optional.of(stored));
 
-        assertThat(resourceService.findById(GENERATED_ID)).isEqualTo(MP3_BYTES);
+        assertThat(resourceService.findById("42")).isEqualTo(MP3_BYTES);
     }
 
     @Test
     void reportsMissingResource() {
         when(resourceRepository.findById(99_999L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> resourceService.findById(99_999L))
+        assertThatThrownBy(() -> resourceService.findById("99999"))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Resource with ID=99999 not found");
+    }
+
+    @Test
+    void rejectsInvalidId() {
+        assertThatThrownBy(() -> resourceService.findById("ABC"))
+                .isInstanceOf(InvalidIdException.class);
+
+        verifyNoInteractions(resourceRepository, songClient, mp3MetadataExtractor);
     }
 
     @Test
