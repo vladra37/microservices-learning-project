@@ -244,13 +244,14 @@ class SongControllerTest {
     }
 
     @Test
-    void rejectsUnsupportedContentType() throws Exception {
+    void rejectsInvalidContentType() throws Exception {
         mockMvc.perform(post("/songs").contentType(MediaType.TEXT_PLAIN).content(VALID_BODY))
-                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(status().isBadRequest())
+                .andExpect(header().string("Content-Type", "application/json"))
                 .andExpect(content().json("""
                         {
-                          "errorMessage": "Content type is not supported. Expected application/json",
-                          "errorCode": "415"
+                          "errorMessage": "Invalid content type: text/plain. Only application/json is allowed",
+                          "errorCode": "400"
                         }
                         """, JsonCompareMode.STRICT));
     }

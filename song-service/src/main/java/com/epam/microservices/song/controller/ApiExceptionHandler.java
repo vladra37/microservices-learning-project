@@ -11,6 +11,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -61,8 +62,12 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException e) {
-        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
-                .body(new ErrorResponse("Content type is not supported. Expected application/json", "415"));
+        MediaType ct = e.getContentType();
+        String typeString = ct != null ? ct.getType() + "/" + ct.getSubtype() : "unknown";
+        return ResponseEntity.badRequest()
+                .body(new ErrorResponse(
+                        "Invalid content type: " + typeString + ". Only application/json is allowed",
+                        "400"));
     }
 
     @ExceptionHandler(Exception.class)
