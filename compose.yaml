@@ -57,7 +57,8 @@ services:
       context: .
       dockerfile: song-service/Dockerfile
     # No host-port binding: allows --scale song-service=2 without port conflicts.
-    # Inter-service calls use Docker DNS on port 8082 internally via Eureka/LoadBalancer.
+    # Resource Service discovers Song Service instances by container IP from the Eureka registry
+    # via Spring Cloud LoadBalancer (prefer-ip-address=true); Docker DNS is not in the routing path.
     environment:
       SPRING_DATASOURCE_URL: ${SONG_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${SONG_DB_USER}

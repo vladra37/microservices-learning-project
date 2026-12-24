@@ -14,7 +14,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install-wrapper.ps1
 
 The official wrapper scripts and JAR could not be downloaded in the archive creation environment. The installer fetches the pinned official files and checks the JAR checksum. Commit all wrapper files after installation. No global Gradle installation is required. JDK 25 and internet access are required for initial setup.
 
-All three modules produce executable jars. The databases must be running before `build`, because each module has a Spring context test that connects to its own database. See CLAUDE.md for implementation constraints.
+All four modules produce executable jars. The databases must be running before `build`, because each module has a Spring context test that connects to its own database. See CLAUDE.md for implementation constraints.
 
 ## Option A: Full Docker Compose (all services in containers)
 
