@@ -21,6 +21,13 @@ services:
     volumes:
       - ./init-scripts/song-db:/docker-entrypoint-initdb.d
 
+  eureka-server:
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
+    ports:
+      - "8761:8761"
+
   resource-service:
     build:
       context: .
@@ -31,20 +38,22 @@ services:
       SPRING_DATASOURCE_URL: ${RESOURCE_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${RESOURCE_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${RESOURCE_DB_PASSWORD}
-      SONG_SERVICE_BASE_URL: ${SONG_SERVICE_BASE_URL}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: ${EUREKA_SERVER_URL}
     depends_on:
       - resource-db
-      - song-service
+      - eureka-server
 
   song-service:
     build:
       context: .
       dockerfile: song-service/Dockerfile
-    ports:
-      - "8082:8082"
+    # No host-port binding: allows --scale song-service=2 without port conflicts.
+    # Inter-service calls use Docker DNS on port 8082 internally via Eureka/LoadBalancer.
     environment:
       SPRING_DATASOURCE_URL: ${SONG_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${SONG_DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${SONG_DB_PASSWORD}
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: ${EUREKA_SERVER_URL}
     depends_on:
       - song-db
+      - eureka-server

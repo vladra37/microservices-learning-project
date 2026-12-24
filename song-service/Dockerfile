@@ -5,6 +5,7 @@ COPY gradlew gradlew.bat settings.gradle ./
 COPY gradle/ ./gradle/
 COPY song-service/build.gradle song-service/
 COPY resource-service/build.gradle resource-service/
+COPY eureka-server/build.gradle eureka-server/
 
 RUN ./gradlew :song-service:dependencies --no-daemon
 
