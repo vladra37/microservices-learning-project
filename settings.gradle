@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { mavenCentral() }
 }
 rootProject.name = 'microservices-learning'
-include 'resource-service', 'song-service', 'eureka-server'
+include 'resource-service', 'song-service', 'eureka-server', 'api-gateway'

@@ -19,7 +19,10 @@
 - Spring Boot 4 differs from Boot 3: the web starter is `spring-boot-starter-webmvc`, not `spring-boot-starter-web`.
 - There is no `io.spring.dependency-management` plugin. Each module declares `implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.10')` itself, so new dependencies stay version-less only if the BOM covers them.
 - Slice-test annotations moved packages, for example `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest` and `org.springframework.boot.jpa.test.autoconfigure.TestEntityManager`. `@DataJpaTest` also requires the `spring-boot-starter-data-jpa-test` dependency.
-
+- Before concluding that a dependency is unavailable or incompatible, check its current artifact ID, official release notes, and Maven Central metadata.
+- Check whether the dependency has been renamed, relocated, or replaced in newer versions.
+- Do not rely solely on training knowledge when resolving dependency compatibility issues.
+- 
 ## Architecture and API
 - Keep services independent; do not introduce a shared database or direct cross-service repository access.
 - Resource Service: POST /resources accepts raw audio/mpeg bytes, persists MP3 data, extracts metadata using a suitable library (e.g. Apache Tika), and calls Song Service. Preserve extracted tags except duration conversion to mm:ss. GET /resources/{id} returns binary audio. DELETE /resources?id=... deletes existing resources and triggers deletion of matching metadata.

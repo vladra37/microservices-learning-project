@@ -6,6 +6,7 @@ COPY gradle/ ./gradle/
 COPY song-service/build.gradle song-service/
 COPY resource-service/build.gradle resource-service/
 COPY eureka-server/build.gradle eureka-server/
+COPY api-gateway/build.gradle api-gateway/
 
 RUN ./gradlew :song-service:dependencies --no-daemon
 
