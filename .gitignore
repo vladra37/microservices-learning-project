@@ -7,7 +7,6 @@
 .classpath
 .project
 out/
-.env
 *.log
 
 # Local Docker networking configuration
